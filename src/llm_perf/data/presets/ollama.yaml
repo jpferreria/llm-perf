@@ -1,0 +1,25 @@
+name: ollama-local-benchmark
+output_dir: results
+allow_code_exec: false
+
+targets:
+  - name: ollama-llama3.2
+    provider: ollama
+    model: llama3.2
+    base_url: http://localhost:11434
+    is_local: true
+    max_tokens: 512
+    temperature: 0.0
+
+workloads:
+  - name: quality
+    dataset: builtin:quality
+    concurrency: [1, 2]
+    warmup_requests: 1
+    run_quality: true
+
+  - name: serving
+    dataset: builtin:serving
+    concurrency: [1, 4]
+    warmup_requests: 1
+    run_quality: false

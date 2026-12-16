@@ -1,0 +1,67 @@
+name: local-vs-cloud-benchmark
+output_dir: results
+
+targets:
+  - name: ollama-llama3.2
+    provider: ollama
+    model: llama3.2
+    base_url: http://localhost:11434
+    is_local: true
+    max_tokens: 512
+    temperature: 0.0
+    metadata:
+      runtime: ollama
+
+  - name: vllm-qwen2.5-7b
+    provider: vllm
+    model: Qwen/Qwen2.5-7B-Instruct
+    base_url: http://localhost:8000/v1
+    is_local: true
+    max_tokens: 512
+    temperature: 0.0
+    metadata:
+      runtime: vllm
+
+  - name: openai-gpt4o-mini
+    provider: openai
+    model: gpt-4o-mini
+    api_key_env: OPENAI_API_KEY
+    pricing:
+      input_per_1m: 0.15
+      output_per_1m: 0.60
+    max_tokens: 512
+    temperature: 0.0
+
+  - name: anthropic-claude-sonnet
+    provider: anthropic
+    model: claude-sonnet-4-20250514
+    api_key_env: ANTHROPIC_API_KEY
+    pricing:
+      input_per_1m: 3.00
+      output_per_1m: 15.00
+    max_tokens: 512
+    temperature: 0.0
+
+  - name: gemini-2.5-flash
+    provider: gemini
+    model: gemini-2.5-flash
+    api_key_env: GEMINI_API_KEY
+    pricing:
+      input_per_1m: 0.30
+      output_per_1m: 2.50
+    max_tokens: 512
+    temperature: 0.0
+
+workloads:
+  - name: quality-eval
+    dataset: builtin:quality
+    concurrency: [1]
+    warmup_requests: 1
+    run_quality: true
+
+  - name: serving-sweep
+    dataset: builtin:serving
+    concurrency: [1, 4]
+    warmup_requests: 1
+    cache_bust: true
+    run_quality: false
